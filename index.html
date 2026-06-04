@@ -1,0 +1,230 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Weather Briefing</title>
+    <link rel="stylesheet" href="style.css">
+    
+    </head>
+<body>
+
+    <main class="container">
+        <h1>✈️ Flight Weather Briefing</h1>
+        <p>Enter a flight route using ICAO codes (e.g., KLAX, KDEN, KJFK) to get a real-time weather summary.</p>
+
+        <div class="input-group">
+            <input type="text" id="route-input" placeholder="Enter ICAO codes separated by commas">
+            <button id="get-weather-btn">Get Summary</button>
+        </div>
+
+        <div id="loader" class="loader" style="display: none;"></div>
+
+        <div id="final-summary"></div>
+        
+        <div id="weather-summary">
+        </div>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKYSENSE AI - Advanced Flight Planning System</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                🌐 SKYSENSE AI
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="planning">🗺️ Flight Planning</button>
+                <button class="nav-tab" data-tab="weather">🌤️ Weather Brief</button>
+                <button class="nav-tab" data-tab="charts">📊 Charts & Analysis</button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Planning Tab -->
+        <div id="planning-tab" class="tab-content">
+            <div class="panel">
+                <h2 class="section-title">✈️ Flight Plan Generator</h2>
+                <div class="input-group">
+                    <input type="text" id="departure-input" class="airport-input" placeholder="Departure Airport (ICAO, e.g., VIDP)">
+                    <input type="text" id="arrival-input" class="airport-input" placeholder="Arrival Airport (ICAO, e.g., VOBL)">
+                </div>
+                
+                <div id="waypoints-container" style="margin-bottom: 1rem;">
+                    <!-- Waypoints will be added here dynamically -->
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 1rem;">
+                    <button id="add-waypoint-btn" class="btn btn-secondary" onclick="addWaypointInput()">+ Add Waypoint</button>
+                </div>
+                
+                <div class="input-group">
+                    <select id="aircraft-type" class="airport-input">
+                        <option value="light">Light Aircraft</option>
+                        <option value="turboprop">Turboprop</option>
+                        <option value="jet" selected>Jet</option>
+                        <option value="airliner">Airliner</option>
+                    </select>
+                    <button id="generate-plan-btn" class="btn btn-primary">Generate Flight Plan</button>
+                </div>
+
+                <div id="final-summary"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="section-title">✈️ Dynamic Route Finder</h2>
+                
+                <div class="input-group" style="margin-bottom: 0.5rem;">
+                    <select id="region-filter" class="airport-input" style="width: 100%; font-weight: bold; background-color: var(--bg-panel-alt); color: var(--text-primary);">
+                        <option value="ALL">🌍 All Regions</option>
+                        <option value="NA">🌎 North America</option>
+                        <option value="SA">🌎 South America</option>
+                        <option value="EU">🌍 Europe</option>
+                        <option value="AS">🌏 Asia</option>
+                        <option value="AF">🌍 Africa</option>
+                        <option value="OC">🌏 Oceania</option>
+                    </select>
+                </div>
+
+                <div class="input-group" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem;">
+                    <input type="text" id="start-airport-selector" class="airport-input" list="airports-datalist" placeholder="Select Departure (e.g. KJFK)">
+                    
+                    <div id="layovers-container" style="display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                    
+                    <input type="text" id="end-airport-selector" class="airport-input" list="airports-datalist" placeholder="Select Arrival (e.g. EGLL)">
+                    <datalist id="airports-datalist"></datalist>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap;">
+                    <button id="add-layover-btn" class="btn btn-secondary btn-sm" style="margin-right: auto; padding: 0.5rem 1rem;">+ Add Layover</button>
+                    <button id="find-path-btn" class="btn btn-primary">Find Optimal Route</button>
+                    <button id="toggle-radar-btn" class="btn btn-secondary" style="background-color: rgba(59, 130, 246, 0.2); border-color: #3b82f6; color: #60a5fa;">📡 Toggle Radar</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                    <div id="loader" class="loader hidden"></div>
+                </div>
+
+                <div id="map" class="map-container">
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #6b7280;">
+                        Interactive flight map will appear here
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 id="path-status" class="section-title">📊 Route Analysis</h2>
+                <p id="info-message" style="color: var(--accent-warning); margin-bottom: 1rem;"></p>
+
+                <div class="stats-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+                    <div class="stat-card">
+                        <div class="stat-value" id="distance-val">--</div>
+                        <div class="stat-label">Distance (nm)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="path-length-val">--</div>
+                        <div class="stat-label">Waypoints</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="cruise-altitude-val">--</div>
+                        <div class="stat-label">Cruise Altitude</div>
+                    </div>
+                </div>
+                
+                <h3 style="color: var(--text-secondary); margin-top: 1.5rem; margin-bottom: 0.5rem;">Calculated Route</h3>
+                <div id="coordinates-path" style="height: 120px; overflow-y: auto; background: var(--bg-panel-alt); padding: 1rem; border-radius: 8px;"></div>
+                
+                <h3 style="color: var(--text-secondary); margin-top: 1.5rem; margin-bottom: 0.5rem;">En Route Weather</h3>
+                <div id="weather-details" style="height: 120px; overflow-y: auto; background: var(--bg-panel-alt); padding: 1rem; border-radius: 8px;"></div>
+            </div>
+        </div>
+
+        <!-- Weather Tab -->
+        <div id="weather-tab" class="tab-content hidden">
+            <div class="panel single-column">
+                <h2 class="section-title">🌤️ Weather Briefing</h2>
+                <div class="input-group" style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                    <input type="text" id="route-input" class="airport-input" placeholder="Enter ICAO codes separated by commas (e.g., KLAX, KDEN, KJFK)" style="flex: 1;">
+                    <button id="get-weather-btn" class="btn btn-primary">Get Weather Brief</button>
+                </div>
+                
+                <div id="loader" class="loader hidden"></div>
+                <div id="final-summary"></div>
+                <div id="weather-summary"></div>
+
+                <!-- Voice Assistant Section -->
+                <div id="voice-assistant-section" class="voice-assistant-panel">
+                    <h2 class="section-title">🎤 Voice Assistant</h2>
+                    <div class="voice-controls">
+                        <button id="voice-mic-btn" class="btn btn-primary voice-mic-btn">
+                            🎤 Ask a Question
+                        </button>
+                        <span id="voice-status" class="voice-status">🎤 Ready to listen</span>
+                    </div>
+                    <div class="text-question-group">
+                        <input type="text" id="text-question-input" class="airport-input" placeholder="Or type your question here...">
+                        <button id="send-text-question-btn" class="btn btn-primary">Send</button>
+                    </div>
+                    <div id="voice-chat-container" class="voice-chat-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Tab -->
+        <div id="charts-tab" class="tab-content hidden">
+            <div class="panel">
+                <h2 class="section-title">📊 Altitude Profile</h2>
+                <div class="altitude-chart-container">
+                    <canvas id="altitude-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="section-title">📈 Flight Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="total-distance">--</div>
+                        <div class="stat-label">Total Distance (nm)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="flight-time">--</div>
+                        <div class="stat-label">Est. Flight Time</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="fuel-required">--</div>
+                        <div class="stat-label">Fuel Required (gal)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load scripts in correct order -->
+    <script src="config.js"></script>
+    <script src="globalAirports.js"></script>
+    <script src="voiceAssistant.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
